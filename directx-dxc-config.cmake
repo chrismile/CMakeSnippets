@@ -22,26 +22,36 @@
 # Adapted version of this file:
 # https://github.com/microsoft/vcpkg/blob/master/ports/directx-dxc/directx-dxc-config.cmake.in
 
-get_filename_component(_dxc_root "${CMAKE_CURRENT_LIST_DIR}" PATH)
+set(_dxc_root "${CMAKE_CURRENT_LIST_DIR}")
 
-set(DIRECTX_DXC_TOOL "${_dxc_root}/tools/dxc.exe" CACHE PATH "Location of the dxc tool")
+if (CMAKE_SYSTEM_PROCESSOR STREQUAL "AMD64")
+    set(ARCH_NAME "x64")
+elseif (CMAKE_SYSTEM_PROCESSOR STREQUAL "X86")
+    set(ARCH_NAME "x86")
+elseif (CMAKE_SYSTEM_PROCESSOR STREQUAL "ARM64")
+    set(ARCH_NAME "arm64")
+else()
+    message(FATAL_ERROR "Unsupported architecture.")
+endif()
+
+set(DIRECTX_DXC_TOOL "${_dxc_root}/bin/${ARCH_NAME}/dxc.exe" CACHE PATH "Location of the dxc tool")
 mark_as_advanced(DIRECTX_DXC_TOOL)
 
 add_library(Microsoft::DirectXShaderCompiler SHARED IMPORTED)
 set_target_properties(Microsoft::DirectXShaderCompiler PROPERTIES
-   IMPORTED_LOCATION                    "${_dxc_root}/bin/dxcompiler.dll"
-   IMPORTED_IMPLIB                      "${_dxc_root}/lib/dxcompiler.lib"
+   IMPORTED_LOCATION                    "${_dxc_root}/bin/${ARCH_NAME}/dxcompiler.dll"
+   IMPORTED_IMPLIB                      "${_dxc_root}/lib/${ARCH_NAME}/dxcompiler.lib"
    IMPORTED_SONAME                      "dxcompiler.lib"
-   INTERFACE_INCLUDE_DIRECTORIES        "${_dxc_root}/include"
+   INTERFACE_INCLUDE_DIRECTORIES        "${_dxc_root}/inc"
    INTERFACE_LINK_LIBRARIES             "Microsoft::DXIL"
    IMPORTED_LINK_INTERFACE_LANGUAGES    "C")
 
 add_library(Microsoft::DXIL SHARED IMPORTED)
 set_target_properties(Microsoft::DXIL PROPERTIES
-   IMPORTED_LOCATION                    "${_dxc_root}/bin/dxil.dll"
-   IMPORTED_IMPLIB                      "${_dxc_root}/lib/dxcompiler.lib"
+   IMPORTED_LOCATION                    "${_dxc_root}/bin/${ARCH_NAME}/dxil.dll"
+   IMPORTED_IMPLIB                      "${_dxc_root}/lib/${ARCH_NAME}/dxcompiler.lib"
    IMPORTED_SONAME                      "dxcompiler.lib"
-   INTERFACE_INCLUDE_DIRECTORIES        "${_dxc_root}/include"
+   INTERFACE_INCLUDE_DIRECTORIES        "${_dxc_root}/inc"
    IMPORTED_LINK_INTERFACE_LANGUAGES    "C")
 
 unset(_dxc_root)
